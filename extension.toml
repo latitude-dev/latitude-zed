@@ -1,0 +1,9 @@
+id = "latitude"
+name = "Latitude"
+version = "0.1.0"
+schema_version = 1
+authors = ["Latitude <hello@latitude.so>"]
+description = "Open-source AI agent monitoring platform. Full observability into what's failing in production. Discover underlying issues, get alerts when something breaks and verify your fix worked."
+repository = "https://github.com/latitude-dev/mcps"
+
+[context_servers.latitude]

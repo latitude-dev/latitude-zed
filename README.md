@@ -1,0 +1,78 @@
+# Latitude — Zed extension
+
+One-click install of the [Latitude](https://latitude.so) MCP server inside Zed.
+
+After installing and authorizing, the Zed Agent Panel can read and manage your Latitude workspace: projects, members, keys, traces, annotations, scores, searches, issues, datasets, and more. The full tool catalog is dynamically generated from the [Latitude API](https://api.latitude.so/docs).
+
+## Prerequisites
+
+The extension spawns the [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) bridge via `npx` to talk to the remote Latitude MCP server. You need **Node.js / `npx`** on your `PATH`.
+
+Why: Zed's extension API only supports spawn-based context servers, so an extension can't register a URL-only remote MCP directly the way Zed's own `~/.config/zed/settings.json` can. The bridge handles the OAuth + Dynamic Client Registration handshake against the remote server and exposes a stdio transport locally.
+
+## Install
+
+### From the marketplace
+Install **Latitude** from the [Zed extensions marketplace](https://zed.dev/extensions).
+
+### Manual (no extension)
+If you'd rather skip the extension entirely, edit `~/.config/zed/settings.json`:
+
+```json
+{
+  "context_servers": {
+    "latitude": {
+      "url": "https://api.latitude.so/v1/mcp"
+    }
+  }
+}
+```
+
+This uses Zed's native remote MCP support and doesn't need Node.js. Then **Agent Settings → MCP Servers**, click **Authenticate** on `latitude`.
+
+## Local development
+
+1. Install Rust via [`rustup`](https://rustup.rs/). Homebrew Rust will not work for Zed dev extensions.
+2. From Zed's Extensions page, click **Install Dev Extension** (or run the `zed: install dev extension` action) and pick this `zed/` directory.
+3. Open the Agent panel and authenticate `latitude`.
+
+For verbose logs, launch Zed in the foreground:
+
+```bash
+zed --foreground
+```
+
+## Layout
+
+```
+zed/
+├── extension.toml      # Extension manifest (id, version, context_servers binding)
+├── Cargo.toml          # Rust crate compiled to Wasm
+├── LICENSE             # MIT (required for marketplace acceptance)
+├── src/lib.rs          # context_server_command returns `npx -y mcp-remote <url>`
+├── assets/             # Icons
+└── README.md
+```
+
+## Submission
+
+1. Mirror this `zed/` folder into its own public repo with the MIT license at the root.
+2. Fork [`zed-industries/extensions`](https://github.com/zed-industries/extensions).
+3. Add the extension as a Git submodule under `extensions/latitude/`:
+   ```bash
+   git submodule add https://github.com/<org>/<repo>.git extensions/latitude
+   git add extensions/latitude
+   ```
+   Use the HTTPS URL (not SSH), point at a branch (not a detached commit), and make sure the repo is public.
+4. Add an entry to `extensions.toml`:
+   ```toml
+   [latitude]
+   submodule = "extensions/latitude"
+   version = "0.1.0"
+   ```
+5. Run `pnpm sort-extensions` to keep `extensions.toml` / `.gitmodules` sorted.
+6. Open the PR.
+
+## License
+
+[MIT](./LICENSE)
