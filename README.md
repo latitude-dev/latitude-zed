@@ -4,11 +4,15 @@ One-click install of the [Latitude](https://latitude.so) MCP server inside Zed.
 
 After installing and authorizing, the Zed Agent Panel can read and manage your Latitude workspace: projects, members, keys, traces, annotations, scores, searches, issues, datasets, and more. The full tool catalog is dynamically generated from the [Latitude API](https://api.latitude.so/docs).
 
-## Prerequisites
+## How it works
 
-The extension spawns the [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) bridge via `npx` to talk to the remote Latitude MCP server. You need **Node.js / `npx`** on your `PATH`.
+Zed's extension API only supports **spawn-based** context servers (a `Command` with a binary + args), so an extension can't register a URL-only remote MCP the way Zed's own `~/.config/zed/settings.json` can. To bridge that gap, this extension:
 
-Why: Zed's extension API only supports spawn-based context servers, so an extension can't register a URL-only remote MCP directly the way Zed's own `~/.config/zed/settings.json` can. The bridge handles the OAuth + Dynamic Client Registration handshake against the remote server and exposes a stdio transport locally.
+1. Uses Zed's bundled Node binary (`zed::node_binary_path()`) — **no Node install required on your system**.
+2. Installs the [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) npm package into its own working directory via `zed::npm_install_package()`.
+3. Spawns `node node_modules/mcp-remote/dist/proxy.js https://api.latitude.so/v1/mcp` as the context server.
+
+`mcp-remote` handles the OAuth 2.1 + Dynamic Client Registration handshake against the Latitude MCP server and exposes a stdio transport that Zed talks to.
 
 ## Install
 
@@ -28,7 +32,7 @@ If you'd rather skip the extension entirely, edit `~/.config/zed/settings.json`:
 }
 ```
 
-This uses Zed's native remote MCP support and doesn't need Node.js. Then **Agent Settings → MCP Servers**, click **Authenticate** on `latitude`.
+This uses Zed's native remote MCP support directly (no Node bridge involved). Then **Agent Settings → MCP Servers**, click **Authenticate** on `latitude`.
 
 ## Local development
 
@@ -45,11 +49,11 @@ zed --foreground
 ## Layout
 
 ```
-zed/
+.
 ├── extension.toml      # Extension manifest (id, version, context_servers binding)
 ├── Cargo.toml          # Rust crate compiled to Wasm
 ├── LICENSE             # MIT (required for marketplace acceptance)
-├── src/lib.rs          # context_server_command returns `npx -y mcp-remote <url>`
+├── src/lib.rs          # context_server_command spawns Zed-bundled Node + mcp-remote
 ├── assets/             # Icons
 └── README.md
 ```
