@@ -7,3 +7,4 @@ description = "Open-source AI agent monitoring platform. Full observability into
 repository = "https://github.com/latitude-dev/latitude-zed"
 
 [context_servers.latitude]
+name = "Latitude"
